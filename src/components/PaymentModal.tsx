@@ -444,8 +444,6 @@
 
 
 
-
-
 import React, { useEffect, useRef, useState } from 'react';
 import type { Package } from '../types/index.ts';
 import { useAuth } from '../context/AuthContext.tsx';
@@ -494,15 +492,116 @@ const isSafeLink = (u: unknown): u is string =>
 
 const qrSrc = (qr: string) => (qr.startsWith('data:') ? qr : `data:image/png;base64,${qr}`);
 
-const appLabel = (key: string) => {
+/* ------------------------------------------------------------------ */
+/* UPI app helpers + inline SVG logos (no image files needed)          */
+/* ------------------------------------------------------------------ */
+
+type UpiId = 'phonepe' | 'gpay' | 'paytm' | 'bhim' | 'cred' | 'amazon' | 'upi';
+
+interface UpiApp {
+  id: UpiId;
+  label: string;
+}
+
+const getUpiApp = (key: string): UpiApp => {
   const k = key.toLowerCase();
-  if (k.includes('phonepe')) return 'PhonePe';
-  if (k.includes('gpay') || k.includes('googlepay') || k.includes('tez')) return 'Google Pay';
-  if (k.includes('paytm')) return 'Paytm';
-  if (k.includes('bhim')) return 'BHIM';
-  if (k.includes('cred')) return 'CRED';
-  if (k.includes('amazon')) return 'Amazon Pay';
-  return key.charAt(0).toUpperCase() + key.slice(1);
+  if (k.includes('phonepe')) return { id: 'phonepe', label: 'PhonePe' };
+  if (k.includes('gpay') || k.includes('googlepay') || k.includes('tez'))
+    return { id: 'gpay', label: 'Google Pay' };
+  if (k.includes('paytm')) return { id: 'paytm', label: 'Paytm' };
+  if (k.includes('bhim')) return { id: 'bhim', label: 'BHIM' };
+  if (k.includes('cred')) return { id: 'cred', label: 'CRED' };
+  if (k.includes('amazon')) return { id: 'amazon', label: 'Amazon Pay' };
+  return { id: 'upi', label: key.charAt(0).toUpperCase() + key.slice(1) };
+};
+
+const UpiAppIcon: React.FC<{ app: UpiApp; size?: number }> = ({ app, size = 48 }) => {
+  const common = {
+    width: size,
+    height: size,
+    viewBox: '0 0 48 48',
+    className: 'rounded-xl shadow-sm border border-slate-200 shrink-0',
+    role: 'img' as const,
+    'aria-label': app.label,
+  };
+
+  switch (app.id) {
+    case 'phonepe':
+      return (
+        <svg {...common}>
+          <rect width="48" height="48" fill="#5f259f" />
+          <circle cx="24" cy="24" r="14" fill="#fff" />
+          <path
+            d="M19 16h8.5c3 0 5 1.7 5 4.3 0 2.7-2 4.4-5 4.4H23v6h-4V16zm4 3.2v2.3h3.8c.9 0 1.5-.5 1.5-1.2s-.6-1.1-1.5-1.1H23z"
+            fill="#5f259f"
+          />
+        </svg>
+      );
+    case 'gpay':
+      return (
+        <svg {...common}>
+          <rect width="48" height="48" fill="#fff" />
+          <g transform="translate(8 8) scale(0.667)">
+            <path fill="#FFC107" d="M43.611,20.083H42V20H24v8h11.303c-1.649,4.657-6.08,8-11.303,8c-6.627,0-12-5.373-12-12c0-6.627,5.373-12,12-12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C12.955,4,4,12.955,4,24c0,11.045,8.955,20,20,20c11.045,0,20-8.955,20-20C44,22.659,43.862,21.35,43.611,20.083z" />
+            <path fill="#FF3D00" d="M6.306,14.691l6.571,4.819C14.655,15.108,18.961,12,24,12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C16.318,4,9.656,8.337,6.306,14.691z" />
+            <path fill="#4CAF50" d="M24,44c5.166,0,9.86-1.977,13.409-5.192l-6.19-5.238C29.211,35.091,26.715,36,24,36c-5.202,0-9.619-3.317-11.283-7.946l-6.522,5.025C9.505,39.556,16.227,44,24,44z" />
+            <path fill="#1976D2" d="M43.611,20.083H42V20H24v8h11.303c-0.792,2.237-2.231,4.166-4.087,5.571c0.001-0.001,0.002-0.001,0.003-0.002l6.19,5.238C36.971,39.205,44,34,44,24C44,22.659,43.862,21.35,43.611,20.083z" />
+          </g>
+        </svg>
+      );
+    case 'paytm':
+      return (
+        <svg {...common}>
+          <rect width="48" height="48" fill="#fff" />
+          <text x="24" y="29" textAnchor="middle" fontSize="13" fontWeight="800" fontFamily="Arial, sans-serif">
+            <tspan fill="#002970">pay</tspan>
+            <tspan fill="#00baf2">tm</tspan>
+          </text>
+        </svg>
+      );
+    case 'bhim':
+      return (
+        <svg {...common}>
+          <rect width="48" height="48" fill="#fff" />
+          <path d="M8 12h32l-6 8H8z" fill="#f58220" />
+          <path d="M8 36h32l-6-8H8z" fill="#138808" />
+          <text x="24" y="28" textAnchor="middle" fontSize="11" fontWeight="800" fill="#1b3a6b" fontFamily="Arial, sans-serif">
+            BHIM
+          </text>
+        </svg>
+      );
+    case 'cred':
+      return (
+        <svg {...common}>
+          <rect width="48" height="48" fill="#0d0d0d" />
+          <text x="24" y="29" textAnchor="middle" fontSize="12" fontWeight="800" fill="#fff" letterSpacing="1.5" fontFamily="Arial, sans-serif">
+            CRED
+          </text>
+        </svg>
+      );
+    case 'amazon':
+      return (
+        <svg {...common}>
+          <rect width="48" height="48" fill="#232f3e" />
+          <text x="24" y="26" textAnchor="middle" fontSize="13" fontWeight="700" fill="#fff" fontFamily="Arial, sans-serif">
+            pay
+          </text>
+          <path d="M12 31c7 4 17 4 24 0" stroke="#ff9900" strokeWidth="2.5" fill="none" strokeLinecap="round" />
+          <path d="M33 29l4 1-1 4" stroke="#ff9900" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      );
+    default:
+      return (
+        <svg {...common}>
+          <rect width="48" height="48" fill="#fff" />
+          <text x="22" y="29" textAnchor="middle" fontSize="14" fontWeight="800" fill="#3d3d3d" fontStyle="italic" fontFamily="Arial, sans-serif">
+            UPI
+          </text>
+          <path d="M33 16l6 8-6 8z" fill="#f58220" />
+          <path d="M37 16l6 8-6 8z" fill="#138808" opacity="0.9" />
+        </svg>
+      );
+  }
 };
 
 const formatMmSs = (ms: number) => {
@@ -823,29 +922,38 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
 
               {/* Mobile: open a UPI app directly */}
               {IS_MOBILE && (mainLink || intentLinks.length > 0) && (
-                <div className="space-y-2">
+                <div className="space-y-3">
                   <div className="text-xs font-semibold text-slate-700">Pay with your UPI app</div>
-                  <div className="grid grid-cols-2 gap-2">
-                    {intentLinks.map(([key, link]) => (
+                  <div className="grid grid-cols-3 gap-3">
+                    {intentLinks.map(([key, link]) => {
+                      const app = getUpiApp(key);
+                      return (
+                        <a
+                          key={key}
+                          href={link}
+                          rel="noopener noreferrer"
+                          className="flex flex-col items-center gap-1.5 p-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 active:scale-95 transition"
+                        >
+                          <UpiAppIcon app={app} size={44} />
+                          <span className="text-[11px] font-medium text-slate-700 leading-tight text-center">
+                            {app.label}
+                          </span>
+                        </a>
+                      );
+                    })}
+                    {mainLink && (
                       <a
-                        key={key}
-                        href={link}
+                        href={mainLink}
                         rel="noopener noreferrer"
-                        className="py-2.5 px-3 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-xl transition-colors"
+                        className="flex flex-col items-center gap-1.5 p-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 active:scale-95 transition"
                       >
-                        {appLabel(key)}
+                        <UpiAppIcon app={{ id: 'upi', label: 'UPI' }} size={44} />
+                        <span className="text-[11px] font-medium text-slate-700 leading-tight text-center">
+                          Other UPI apps
+                        </span>
                       </a>
-                    ))}
+                    )}
                   </div>
-                  {mainLink && (
-                    <a
-                      href={mainLink}
-                      rel="noopener noreferrer"
-                      className="block w-full py-2.5 bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold rounded-xl transition-colors"
-                    >
-                      Other UPI apps
-                    </a>
-                  )}
                 </div>
               )}
 
@@ -862,6 +970,17 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
                       qrExpired || payFailed ? 'opacity-30' : ''
                     }`}
                   />
+                  <div className="flex items-center justify-center gap-3 pt-1">
+                    {['gpay', 'phonepe', 'paytm', 'bhim'].map((k) => {
+                      const app = getUpiApp(k);
+                      return (
+                        <div key={k} className="flex flex-col items-center gap-1">
+                          <UpiAppIcon app={app} size={32} />
+                          <span className="text-[10px] text-slate-500">{app.label}</span>
+                        </div>
+                      );
+                    })}
+                  </div>
                 </div>
               )}
 
