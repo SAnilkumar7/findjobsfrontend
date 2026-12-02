@@ -680,6 +680,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
   const { user, token, refreshAccess } = useAuth();
   const { formatPrice } = usePackages();
   const paymentStorageKey = `pending-upi-payment:${packageItem.slug}`;
+  const returnedFromUpiKey = `${paymentStorageKey}:returned`;
   const [savedPayment] = useState<PaymentInfo | null>(() => {
     try {
       const raw = sessionStorage.getItem(paymentStorageKey);
@@ -696,6 +697,14 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<PaymentInfo | null>(savedPayment);
+  const [showVerification, setShowVerification] = useState(() => {
+    if (!savedPayment || !IS_MOBILE) return false;
+    try {
+      return sessionStorage.getItem(returnedFromUpiKey) === '1';
+    } catch {
+      return false;
+    }
+  });
   const [timedOut, setTimedOut] = useState(false);
   const [restarting, setRestarting] = useState(false);
   const [now, setNow] = useState(Date.now());
@@ -712,6 +721,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
     paidOnce.current = true;
     try {
       sessionStorage.removeItem(paymentStorageKey);
+      sessionStorage.removeItem(returnedFromUpiKey);
     } catch {
       // Continue even when browser storage is unavailable.
     }
@@ -732,6 +742,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
   const handleFailed = () => {
     try {
       sessionStorage.removeItem(paymentStorageKey);
+      sessionStorage.removeItem(returnedFromUpiKey);
     } catch {
       // Continue even when browser storage is unavailable.
     }
@@ -768,6 +779,42 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
     const t = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(t);
   }, [stage]);
+
+  // When the user returns from a UPI app, bring the payment confirmation state into view.
+  useEffect(() => {
+    if (stage !== 'paying' || !IS_MOBILE) return;
+    const showIfReturning = () => {
+      if (document.visibilityState !== 'visible') return;
+      try {
+        if (sessionStorage.getItem(returnedFromUpiKey) === '1') setShowVerification(true);
+      } catch {
+        // The verification view still works without session storage.
+      }
+    };
+    document.addEventListener('visibilitychange', showIfReturning);
+    window.addEventListener('focus', showIfReturning);
+    return () => {
+      document.removeEventListener('visibilitychange', showIfReturning);
+      window.removeEventListener('focus', showIfReturning);
+    };
+  }, [stage, returnedFromUpiKey]);
+
+  const markUpiAppOpened = () => {
+    try {
+      sessionStorage.setItem(returnedFromUpiKey, '1');
+    } catch {
+      // Returning to this page still shows the payment status below.
+    }
+  };
+
+  const showUpiOptionsAgain = () => {
+    setShowVerification(false);
+    try {
+      sessionStorage.removeItem(returnedFromUpiKey);
+    } catch {
+      // Ignore storage errors.
+    }
+  };
 
   // Poll OUR backend; the backend verifies the payment. The browser never decides success.
   useEffect(() => {
@@ -874,7 +921,10 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
           target = generic; // "Apps & UPI ID" -> phone's UPI app list
         }
 
-        if (target) window.location.href = target;
+        if (target) {
+          markUpiAppOpened();
+          window.location.href = target;
+        }
       }
     } catch (err: any) {
       console.error('Payment flow error:', err);
@@ -948,7 +998,15 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
   const gridApps: UpiApp[] = [...['phonepe', 'gpay', 'paytm', 'bhim', 'cred'].map(getUpiApp), { id: 'upi', label: 'Apps & UPI ID' }];
 
   const title =
-    stage === 'success' ? 'Payment successful' : stage === 'failed' ? 'Payment failed' : stage === 'paying' ? 'UPI' : 'Payment options';
+    stage === 'success'
+      ? 'Payment successful'
+      : stage === 'failed'
+        ? 'Payment failed'
+        : stage === 'paying'
+          ? showVerification
+            ? 'Verifying payment'
+            : 'UPI'
+          : 'Payment options';
 
   const primaryBtn =
     'w-full py-3.5 text-white text-sm font-semibold rounded-lg flex items-center justify-center gap-2 transition-colors disabled:opacity-60';
@@ -1149,8 +1207,33 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
             {/* ---------------- PAYING ---------------- */}
             {stage === 'paying' && info && (
               <div className="space-y-4">
+                {showVerification && (
+                  <div className="min-h-[52vh] flex flex-col items-center justify-center text-center px-4 py-8">
+                    <div className="w-16 h-16 rounded-full bg-blue-50 flex items-center justify-center">
+                      <Loader2 className="w-8 h-8 animate-spin" style={{ color: BLUE }} />
+                    </div>
+                    <h3 className="text-xl font-bold text-slate-900 mt-5">Thanks for your payment</h3>
+                    <p className="text-sm text-slate-600 mt-2 max-w-sm">
+                      Please wait while we verify and confirm your payment. Keep this page open; this usually takes a few moments.
+                    </p>
+                    {timedOut && (
+                      <p className="text-xs text-slate-500 mt-3 max-w-sm">
+                        We’re still waiting for the bank’s confirmation. If money was deducted, contact support@findmyjobs.in
+                        with order reference <span className="font-mono">{info.orderId}</span>.
+                      </p>
+                    )}
+                    <button
+                      type="button"
+                      onClick={showUpiOptionsAgain}
+                      className="mt-6 px-4 py-2.5 text-sm font-semibold rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50"
+                    >
+                      Back to UPI options
+                    </button>
+                  </div>
+                )}
+
                 {/* Mobile: UPI apps */}
-                {IS_MOBILE && (genericLink || mainLink || intentLinks.length > 0) && !qrExpired && (
+                {!showVerification && IS_MOBILE && (genericLink || mainLink || intentLinks.length > 0) && !qrExpired && (
                   <div>
                     <div className="text-xs font-semibold text-slate-500 mb-2">Pay using a UPI app</div>
                     <div className="rounded-lg border border-slate-200 divide-y divide-slate-100 overflow-hidden">
@@ -1160,6 +1243,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
                           <a
                             key={key}
                             href={link}
+                            onClick={markUpiAppOpened}
                             rel="noopener noreferrer"
                             className="flex items-center gap-3 px-3.5 py-3 bg-white active:bg-slate-100"
                           >
@@ -1172,6 +1256,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
                       {(genericLink || mainLink) && (
                         <a
                           href={(genericLink || mainLink) as string}
+                          onClick={markUpiAppOpened}
                           rel="noopener noreferrer"
                           className="flex items-center gap-3 px-3.5 py-3 bg-white active:bg-slate-100"
                         >
@@ -1188,7 +1273,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
                 )}
 
                 {/* Desktop: QR */}
-                {!IS_MOBILE && info.qrCode && (
+                {!showVerification && !IS_MOBILE && info.qrCode && (
                   <div className="text-center">
                     <p className="text-sm text-slate-700 mb-3">Scan the QR code using any UPI app</p>
 
@@ -1226,7 +1311,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
                 )}
 
                 {/* Expired on mobile / no QR */}
-                {qrExpired && (IS_MOBILE || !info.qrCode) && (
+                {!showVerification && qrExpired && (IS_MOBILE || !info.qrCode) && (
                   <button
                     onClick={handleRestart}
                     disabled={restarting}
@@ -1239,7 +1324,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
                 )}
 
                 {/* Status */}
-                {qrExpired ? (
+                {!showVerification && (qrExpired ? (
                   <div className="flex items-start gap-2 p-3 rounded-lg bg-amber-50 border border-amber-200 text-xs text-amber-800">
                     <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
                     <span>This QR code has expired. Refresh it to continue.</span>
@@ -1260,11 +1345,11 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
                       <span className="font-mono font-semibold text-slate-900">{formatMmSs(remainingMs)}</span>
                     )}
                   </div>
-                )}
+                ))}
 
-                <p className="text-[11px] text-slate-500 text-center">
+                {!showVerification && <p className="text-[11px] text-slate-500 text-center">
                   Don't press back or refresh. We'll confirm here once your payment is received.
-                </p>
+                </p>}
               </div>
             )}
 
