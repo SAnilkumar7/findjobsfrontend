@@ -455,7 +455,6 @@ import { getReferral, clearReferral } from '../referral.ts'; // creator referral
 import { notify } from './Notifications.tsx'; // TOAST
 import {
   X,
-  Check,
   ShieldCheck,
   Lock,
   AlertCircle,
@@ -545,36 +544,8 @@ const getUpiApp = (key: string): UpiApp => {
   return { id: 'upi', label: key.charAt(0).toUpperCase() + key.slice(1) };
 };
 
-// Official logo files. Put them in  public/upi-logos/  (use .png here if your files are PNG).
-// If a file is missing, the inline SVG fallback below is used automatically.
-const LOGO_SRC: Record<UpiId, string> = {
-  phonepe: '/upi-logos/phonepe.svg',
-  gpay: '/upi-logos/gpay.svg',
-  paytm: '/upi-logos/paytm.svg',
-  bhim: '/upi-logos/bhim.svg',
-  cred: '/upi-logos/cred.svg',
-  amazon: '/upi-logos/amazon.svg',
-  upi: '/upi-logos/upi.svg',
-};
-
 const UpiAppIcon: React.FC<{ app: UpiApp; size?: number }> = ({ app, size = 40 }) => {
-  const [imgFailed, setImgFailed] = useState(false);
-
-  if (!imgFailed) {
-    return (
-      <img
-        src={LOGO_SRC[app.id]}
-        alt={app.label}
-        width={size}
-        height={size}
-        onError={() => setImgFailed(true)}
-        className="shrink-0 bg-white object-contain"
-        style={{ borderRadius: size * 0.24, boxShadow: '0 0 0 1px rgba(15,23,42,0.08)' }}
-      />
-    );
-  }
-
-  // ---- Fallback: inline SVG logos ----
+  // UPI app icons are drawn inline so no separate image files are required.
   const common = {
     width: size,
     height: size,
@@ -746,6 +717,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
     } catch {
       // Continue even when browser storage is unavailable.
     }
+    setShowVerification(false);
     setStage('failed');
     notify.error('Payment failed. Any amount deducted will be refunded by your bank.', 'pay-failed');
   };
@@ -848,10 +820,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
         /* network blip: keep polling */
       }
       if (stopped) return;
-      if (Date.now() - startedAt > 10 * 60_000) {
-        setTimedOut(true);
-        return;
-      }
+      if (Date.now() - startedAt > 10 * 60_000) setTimedOut(true);
       delay = Math.min(delay + 500, 5000);
       timer = setTimeout(tick, delay);
     };
@@ -944,6 +913,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
   const handleRestart = async () => {
     if (!info || !token) return;
     setRestarting(true);
+    showUpiOptionsAgain();
     try {
       const r = await fetch(`/api/payments/restart/${encodeURIComponent(info.orderId)}`, {
         method: 'POST',
