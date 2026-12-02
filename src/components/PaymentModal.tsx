@@ -443,6 +443,10 @@
 
 
 
+
+
+
+
 import React, { useEffect, useRef, useState } from 'react';
 import type { Package } from '../types/index.ts';
 import { useAuth } from '../context/AuthContext.tsx';
@@ -675,11 +679,23 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
 }) => {
   const { user, token, refreshAccess } = useAuth();
   const { formatPrice } = usePackages();
+  const paymentStorageKey = `pending-upi-payment:${packageItem.slug}`;
+  const [savedPayment] = useState<PaymentInfo | null>(() => {
+    try {
+      const raw = sessionStorage.getItem(paymentStorageKey);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (typeof parsed?.orderId === 'string' && parsed.orderId) return parsed as PaymentInfo;
+    } catch {
+      // Storage may be unavailable or contain an old value.
+    }
+    return null;
+  });
 
-  const [stage, setStage] = useState<Stage>('details');
+  const [stage, setStage] = useState<Stage>(savedPayment ? 'paying' : 'details');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [info, setInfo] = useState<PaymentInfo | null>(null);
+  const [info, setInfo] = useState<PaymentInfo | null>(savedPayment);
   const [timedOut, setTimedOut] = useState(false);
   const [restarting, setRestarting] = useState(false);
   const [now, setNow] = useState(Date.now());
@@ -695,6 +711,11 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
     if (paidOnce.current) return;
     paidOnce.current = true;
     try {
+      sessionStorage.removeItem(paymentStorageKey);
+    } catch {
+      // Continue even when browser storage is unavailable.
+    }
+    try {
       clearReferral();
       await refreshAccess();
     } catch {
@@ -709,6 +730,11 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
   handlePaidRef.current = handlePaid;
 
   const handleFailed = () => {
+    try {
+      sessionStorage.removeItem(paymentStorageKey);
+    } catch {
+      // Continue even when browser storage is unavailable.
+    }
     setStage('failed');
     notify.error('Payment failed. Any amount deducted will be refunded by your bank.', 'pay-failed');
   };
@@ -825,6 +851,11 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
       paidOnce.current = false;
       const newInfo = toInfo(orderData.order_id, orderData.payment);
       setInfo(newInfo);
+      try {
+        sessionStorage.setItem(paymentStorageKey, JSON.stringify(newInfo));
+      } catch {
+        // Payment can continue in this page even when storage is unavailable.
+      }
       setTimedOut(false);
       setNow(Date.now());
       setStage('paying');
@@ -876,7 +907,13 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
         await handlePaid(info.orderId);
         return;
       }
-      setInfo(toInfo(info.orderId, data.payment));
+      const restartedInfo = toInfo(info.orderId, data.payment);
+      setInfo(restartedInfo);
+      try {
+        sessionStorage.setItem(paymentStorageKey, JSON.stringify(restartedInfo));
+      } catch {
+        // Payment can continue in this page even when storage is unavailable.
+      }
       setTimedOut(false);
       setNow(Date.now());
       setStage('paying');
