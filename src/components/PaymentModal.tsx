@@ -802,11 +802,15 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
   // Poll OUR backend; the backend verifies the payment with SMEPay. The browser never decides success.
   // Fast at the start (most people pay within a minute), slower later to spare the server.
   // The server asks SMEPay at most once per 2 seconds per order, so polling faster is pointless.
+  //
+  // Phones freeze or cut network requests while the user is inside their UPI app. A request with no
+  // timeout can then hang for minutes and block every later check. So every request gets an 8s limit,
+  // and coming back to the page cancels a stuck request and checks again at once.
   useEffect(() => {
     if (stage !== 'paying' || !info || !token) return;
     let stopped = false;
     let inFlight = false;
-    const controller = new AbortController();
+    let reqController: AbortController | null = null;
     const startedAt = Date.now();
     let timer: ReturnType<typeof setTimeout> | undefined;
 
@@ -821,10 +825,13 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
       if (stopped || inFlight) return;
       inFlight = true;
       if (timer) clearTimeout(timer);
+      const rc = new AbortController();
+      reqController = rc;
+      const killer = setTimeout(() => rc.abort(), 8000);
       try {
         const r = await fetch(`/api/payments/status/${encodeURIComponent(info.orderId)}`, {
           headers: { Authorization: `Bearer ${token}` },
-          signal: controller.signal,
+          signal: rc.signal,
         });
         if (r.ok) {
           const data = await r.json();
@@ -839,8 +846,10 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
           }
         }
       } catch {
-        /* network blip: keep polling */
+        /* network blip, timeout or cancelled request: just check again below */
       } finally {
+        clearTimeout(killer);
+        if (reqController === rc) reqController = null;
         inFlight = false;
       }
       if (stopped) return;
@@ -848,25 +857,34 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
       timer = setTimeout(tick, nextDelay());
     };
 
-    // Phones pause or slow a page while the user is inside their UPI app. Check immediately
-    // when the user comes back, instead of waiting for the next timer.
+    // Coming back from a UPI app (or regaining network): check immediately.
     const wake = () => {
-      if (stopped || inFlight || document.visibilityState !== 'visible') return;
+      if (stopped || document.visibilityState !== 'visible') return;
+      if (inFlight) {
+        // The request started before the page was frozen may never finish: cancel it and re-check.
+        reqController?.abort();
+        setTimeout(() => {
+          if (!stopped && !inFlight) void tick();
+        }, 50);
+        return;
+      }
       if (timer) clearTimeout(timer);
       void tick();
     };
     document.addEventListener('visibilitychange', wake);
     window.addEventListener('focus', wake);
     window.addEventListener('online', wake);
+    window.addEventListener('pageshow', wake);
 
     timer = setTimeout(tick, 1500);
     return () => {
       stopped = true;
-      controller.abort();
+      reqController?.abort();
       if (timer) clearTimeout(timer);
       document.removeEventListener('visibilitychange', wake);
       window.removeEventListener('focus', wake);
       window.removeEventListener('online', wake);
+      window.removeEventListener('pageshow', wake);
     };
   }, [stage, info, token]);
 
@@ -1073,7 +1091,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
           <div className="flex items-center gap-2 px-5 md:px-6 py-3.5 border-b border-slate-200">
             {stage === 'details' || stage === 'success' || stage === 'failed' ? null : (
               <button
-                onClick={requestClose}
+                onClick={showVerification ? showUpiOptionsAgain : requestClose}
                 aria-label="Back"
                 className="p-1 -ml-1 text-slate-500 hover:text-slate-800 rounded-md"
               >
@@ -1236,15 +1254,6 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
                         with order reference <span className="font-mono">{info.orderId}</span>.
                       </p>
                     )}
-                    <p className="text-sm text-slate-600 mt-5">Did not pay or want to try another app?</p>
-                    <button
-                      type="button"
-                      onClick={showUpiOptionsAgain}
-                      className="mt-2 px-5 py-2.5 text-sm font-semibold text-white rounded-lg"
-                      style={{ background: BLUE }}
-                    >
-                      Back to UPI options
-                    </button>
                   </div>
                 )}
 
