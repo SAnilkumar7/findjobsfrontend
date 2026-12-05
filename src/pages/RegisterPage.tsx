@@ -1063,8 +1063,7 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ navigate }) => {
       window.google.accounts.id.renderButton(googleBtnRef.current, {
         theme: 'outline',
         size: 'large',
-        // width: String(buttonWidth),
-        width: buttonWidth
+        width: buttonWidth,
         text: 'signup_with',
       });
     };
