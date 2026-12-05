@@ -448,7 +448,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import type { Package } from '../types/index.ts';
 import { useAuth } from '../context/AuthContext.tsx';
 import { usePackages } from '../context/PackagesContext.tsx';
-import { getReferral, clearReferral } from '../referral.ts'; // creator referral
+// import { getReferral, clearReferral } from '../referral.ts'; // creator referral
+import { getReferral, clearReferral, setReturnTo } from '../referral.ts'; // creator referral
 import { notify } from './Notifications.tsx'; // TOAST
 import {
   X,
@@ -889,10 +890,17 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
   }, [stage, info, token]);
 
   const handleProceedToPayment = async (appId?: UpiId) => {
+    // if (!user || !token) {
+    //   navigate('/login');
+    //   return;
+    // }
+
     if (!user || !token) {
-      navigate('/login');
-      return;
-    }
+    setReturnTo(window.location.pathname); // brings them back to this job after sign-up
+    onClose();
+    navigate('/register');
+    return;
+  }
 
     setSelectedApp(appId ?? null);
     setLoading(true);

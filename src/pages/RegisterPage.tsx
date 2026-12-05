@@ -1035,13 +1035,18 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ navigate }) => {
     const renderButton = () => {
       if (!window.google || !googleBtnRef.current) return;
 
-      if (!(window as any).__gsiInitialized) {
-        window.google.accounts.id.initialize({
-          client_id: GOOGLE_CLIENT_ID,
-          callback: handleGoogleCredential,
-        });
-        (window as any).__gsiInitialized = true;
-      }
+      // if (!(window as any).__gsiInitialized) {
+      //   window.google.accounts.id.initialize({
+      //     client_id: GOOGLE_CLIENT_ID,
+      //     callback: handleGoogleCredential,
+      //   });
+      //   (window as any).__gsiInitialized = true;
+      // }
+
+      window.google.accounts.id.initialize({
+        client_id: GOOGLE_CLIENT_ID,
+        callback: handleGoogleCredential,
+      });
 
       // Fit the Google button inside the card on every screen size.
       // Google only accepts widths between 200 and 400 px, so measure the
@@ -1058,7 +1063,8 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ navigate }) => {
       window.google.accounts.id.renderButton(googleBtnRef.current, {
         theme: 'outline',
         size: 'large',
-        width: String(buttonWidth),
+        // width: String(buttonWidth),
+        width: buttonWidth
         text: 'signup_with',
       });
     };
