@@ -447,7 +447,6 @@
 
 
 
-
 import React, {
   useDeferredValue,
   useEffect,
@@ -457,6 +456,7 @@ import React, {
 import type { Job } from '../types/index.ts';
 import { useAuth } from '../context/AuthContext.tsx';
 import { usePackages } from '../context/PackagesContext.tsx';
+import { setReturnTo } from '../referral.ts'; // CHANGED: added import
 import {
   JobCard,
   CardBoundary,
@@ -486,9 +486,9 @@ const PAGE_SIZE = 18;
 
 /* Fallback prices per category (used only if the package isn't found) */
 const FALLBACK_PRICES: Record<string, number> = {
-  it: 79,
-  'non-it': 69,
-  banking: 59,
+  it: 49, // CHANGED: was 79
+  'non-it': 39, // CHANGED: was 69
+  banking: 49, // CHANGED: was 59
   all: 99,
 };
 
@@ -537,7 +537,7 @@ export const JobsCategoryPage: React.FC<JobsCategoryPageProps> = ({
     id: `pkg_${categorySlug}`,
     slug: categorySlug,
     name: `${categorySlug.toUpperCase()} Jobs`,
-    price: FALLBACK_PRICES[categorySlug] ?? 79,
+    price: FALLBACK_PRICES[categorySlug] ?? 49, // CHANGED: was 79
     description: 'Instant access to curated jobs and external application links.',
   };
 
@@ -740,19 +740,35 @@ export const JobsCategoryPage: React.FC<JobsCategoryPageProps> = ({
               {formatPrice(pkg.price)}
             </div>
             <span className="text-xs text-slate-500">
-              One-time payment • Instant Razorpay activation
+              One-time payment • Instant activation after UPI payment {/* CHANGED: was "Instant Razorpay activation" */}
             </span>
           </div>
 
           <div className="space-y-2 pt-2">
             {!user ? (
-              <button
-                onClick={() => navigate('/login')}
-                className="w-full py-3.5 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-xl text-sm transition-colors flex items-center justify-center gap-2 shadow-xs"
-              >
-                <span>Sign In to Unlock Access</span>
-                <ArrowRight className="w-4 h-4" />
-              </button>
+              <>
+                {/* CHANGED: Sign Up button + "Already have an account? Log in" link */}
+                <button
+                  onClick={() => {
+                    setReturnTo(window.location.pathname); // only stores /jobs/view/... paths, ignored otherwise
+                    navigate('/register');
+                  }}
+                  className="w-full py-3.5 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-xl text-sm transition-colors flex items-center justify-center gap-2 shadow-xs"
+                >
+                  <span>Sign Up to Unlock Access</span>
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+
+                <p className="text-xs text-slate-500 text-center">
+                  Already have an account?{' '}
+                  <button
+                    onClick={() => navigate('/login')}
+                    className="text-indigo-600 font-semibold hover:underline"
+                  >
+                    Log in
+                  </button>
+                </p>
+              </>
             ) : (
               <button
                 id="btn-unlock-category"

@@ -273,10 +273,6 @@
 
 
 
-
-
-
-
 import React, { useState, useEffect } from 'react';
 import { AuthProvider, useAuth } from './context/AuthContext.tsx';
 import { PackagesProvider, usePackages } from './context/PackagesContext.tsx';
@@ -284,6 +280,8 @@ import { Navbar } from './components/Navbar.tsx';
 import { Footer } from './components/Footer.tsx';
 import { PaymentModal } from './components/PaymentModal.tsx';
 import { AppToaster } from './components/Notifications.tsx'; // ADDED (toast)
+
+import { setReturnTo } from './referral.ts';
 
 // User Pages
 import { LandingPage } from './pages/LandingPage.tsx';
@@ -356,9 +354,12 @@ function MainRouter() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  // CHANGED: logged-out visitors go to the Register (sign-up) page, not Login.
+  // setReturnTo remembers the job page so they come back to it after signing up.
   const handleOpenCheckout = (slug: string) => {
     if (!user) {
-      navigate('/login');
+      setReturnTo(window.location.pathname);
+      navigate('/register');
       return;
     }
     setCheckoutSlug(slug);
@@ -513,7 +514,7 @@ function MainRouter() {
       {/* Footer */}
       {!isAdminView && <Footer navigate={navigate} />}
 
-      {/* Razorpay Payment Modal (Section 4 & 7) */}
+      {/* Payment Modal (Section 4 & 7) */}
       {selectedPackage && (
         <PaymentModal
           packageItem={selectedPackage}
@@ -538,4 +539,4 @@ export default function App() {
       </PackagesProvider>
     </AuthProvider>
   );
-} 
+}
