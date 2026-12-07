@@ -102,7 +102,7 @@ export const AdminCategoriesPage: React.FC<AdminCategoriesPageProps> = ({ naviga
             Categories & Live Pricing
           </h1>
           <p className="text-xs text-slate-500 mt-1">
-            Prices configured here are read live everywhere in the frontend and enforced server-side for Razorpay order generation. No prices are hard-coded.
+            Prices configured here are read live everywhere in the frontend and enforced server-side for PayU order generation. No prices are hard-coded.
           </p>
         </div>
 

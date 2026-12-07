@@ -76,7 +76,7 @@ export const AdminPaymentsPage: React.FC<AdminPaymentsPageProps> = ({ navigate }
             Payment Transactions & Orders
           </h1>
           <p className="text-xs text-slate-500 mt-0.5">
-            Idempotent Razorpay transaction logs with verified signatures
+            Idempotent PayU transaction logs with verified signatures
           </p>
         </div>
 
@@ -125,7 +125,7 @@ export const AdminPaymentsPage: React.FC<AdminPaymentsPageProps> = ({ navigate }
                   <th className="py-3 px-4">User / Email</th>
                   <th className="py-3 px-4">Package</th>
                   <th className="py-3 px-4">Amount</th>
-                  <th className="py-3 px-4">Razorpay Order ID</th>
+                  <th className="py-3 px-4">PayU Order ID</th>
                   <th className="py-3 px-4">Payment ID</th>
                   <th className="py-3 px-4">Status</th>
                   <th className="py-3 px-4 text-right">Date & Time</th>

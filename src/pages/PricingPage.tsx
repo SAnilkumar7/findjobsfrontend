@@ -35,7 +35,7 @@ export const PricingPage: React.FC<PricingPageProps> = ({ navigate, onOpenChecko
           Transparent Pricing
         </h1>
         <p className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
-          Simple, One-Time Access Plans
+          Simple, Find the Right Jobs. Choose Your Access. Plans
         </p>
         <p className="text-sm sm:text-base text-slate-500 max-w-xl mx-auto">
           No recurring monthly fees. Pay once for the category you need, or get complete access to everything for only ₹99.
@@ -317,10 +317,12 @@ export const PricingPage: React.FC<PricingPageProps> = ({ navigate, onOpenChecko
               </tr>
               <tr>
                 <td className="py-3 pr-4 font-medium">Payment Type</td>
-                <td className="py-3 px-4">One-Time</td>
-                <td className="py-3 px-4">One-Time</td>
-                <td className="py-3 px-4">One-Time</td>
-                <td className="py-3 px-4 font-semibold text-indigo-700 bg-indigo-50/30">One-Time</td>
+                <td className="py-3 px-4">One-Time (3 Months)</td>
+                <td className="py-3 px-4">One-Time (3 Months)</td>
+                <td className="py-3 px-4">One-Time (3 Months)</td>
+                <td className="py-3 px-4 font-semibold text-indigo-700 bg-indigo-50/30">
+                  One-Time (Lifetime)
+                </td>
               </tr>
             </tbody>
           </table>

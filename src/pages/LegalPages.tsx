@@ -32,7 +32,7 @@ export const LegalPages: React.FC<LegalPageProps> = ({ type, navigate }) => {
             <section className="space-y-2">
               <h2 className="text-base font-bold text-slate-900">3. Access Rights & Payment</h2>
               <p>
-                Access to categories is purchased as a one-time fee via Razorpay. Each purchase grants access to view verified listings and external application links for that specific category or bundle.
+                Access to categories is purchased as a one-time fee via PayU. Each purchase grants access to view verified listings and external application links for that specific category or bundle.
               </p>
             </section>
 
@@ -46,7 +46,7 @@ export const LegalPages: React.FC<LegalPageProps> = ({ type, navigate }) => {
             <h2 className="text-base font-bold text-slate-900">5. Fraud Warning & Reporting</h2>
             <p>
               Do not pay any money to any individual, recruiter, or company for a job listed on FindMyJobs. 
-              The only payment on this platform is the one-time category access fee, paid through Razorpay on our website.
+              The only payment on this platform is the one-time category access fee, paid through PayU on our website.
             </p>
             <p>
               If you pay any amount to a third party in connection with a job or application link, 
@@ -61,9 +61,12 @@ export const LegalPages: React.FC<LegalPageProps> = ({ type, navigate }) => {
                 6. Lifetime Access
               </h2>
               <p>
-                Lifetime access means access to the purchased services for as long as
-                the FindMyJobs website remains active and operational. If the website
-                is permanently discontinued, access will no longer be available.
+                Lifetime access is available only to users who purchase the All Access
+                plan, which includes all three job categories: IT, Non-IT, and Banking.
+                Access to individual job categories is limited to the purchased
+                service terms. Lifetime access remains valid for as long as the
+                FindMyJobs website is active and operational. If the website is
+                permanently discontinued, access will no longer be available.
               </p>
             </section>
           </section>
@@ -86,7 +89,7 @@ export const LegalPages: React.FC<LegalPageProps> = ({ type, navigate }) => {
             <section className="space-y-2">
               <h2 className="text-base font-bold text-slate-900">2. Payment Security</h2>
               <p>
-                Payments are securely processed via Razorpay.FindMyJobs does not store credit card numbers, debit card details, CVVs, or UPI PINs on our servers. All transactions are protected by industry-standard 256-bit SSL encryption.
+                Payments are securely processed via PayU.FindMyJobs does not store credit card numbers, debit card details, CVVs, or UPI PINs on our servers. All transactions are protected by industry-standard 256-bit SSL encryption.
               </p>
             </section>
 
@@ -142,7 +145,7 @@ export const LegalPages: React.FC<LegalPageProps> = ({ type, navigate }) => {
                 >
                   support@findmyjobs.in
                 </a>{' '}
-                with your Razorpay Payment ID. Verified duplicate charges will be refunded to the original payment source within 5–7 business days.
+                with your PayU Payment ID. Verified duplicate charges will be refunded to the original payment source within 5–7 business days.
               </p>
             </section>
 

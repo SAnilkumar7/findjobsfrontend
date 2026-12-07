@@ -1460,8 +1460,7 @@ const MarqueeRow: React.FC<{ items: Testimonial[]; reverse?: boolean; duration?:
 
 // Trust points shown above the testimonials (all taken from how the site actually works)
 const TRUST_POINTS = [
-  { icon: Lock, label: 'One-time payment via Razorpay' },
-  { icon: ShieldCheck, label: 'No subscription, no renewals' },
+  { icon: Lock, label: 'One-time payment via PayU' },
   { icon: ExternalLink, label: 'Apply on the official employer page' },
   { icon: BadgeCheck, label: 'Expired jobs removed' },
 ];
@@ -1491,7 +1490,7 @@ const STEPS = [
   {
     icon: CreditCard,
     title: 'Pay once, unlock instantly',
-    text: 'One small payment through Razorpay. No subscription and no hidden renewals.',
+    text: 'One small payment through PayU. No subscription and no hidden renewals.',
   },
   {
     icon: Briefcase,
@@ -1905,10 +1904,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({ navigate, onOpenChecko
                 Choose Your Category
               </h2>
               <p className="text-2xl sm:text-3xl lg:text-4xl font-bold text-slate-900 mt-2 tracking-tight">
-                Transparent, One-Time Access Pricing
+                Simple & Flexible Access Pricing
               </p>
               <p className="text-sm sm:text-base text-slate-500 mt-3">
-                No hidden subscriptions. Select the specific industry you are targeting, or unlock everything in one step.
+                Choose the specific industry you are targeting, or unlock all job categories with the All Access plan.
               </p>
             </div>
           </Reveal>
@@ -1940,7 +1939,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ navigate, onOpenChecko
                       <span className="text-3xl font-bold text-indigo-600">
                         {formatPrice(itPkg.price)}
                       </span>
-                      <span className="text-xs text-slate-400 font-medium ml-1">one-time access</span>
+                      <span className="text-xs text-slate-400 font-medium ml-1">Find the Right Jobs. Choose Your Access.</span>
                     </div>
                     <ul className="space-y-2 text-sm text-slate-600 border-t border-slate-100 pt-4">
                       <li className="flex items-center gap-2">
@@ -2005,7 +2004,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ navigate, onOpenChecko
                       <span className="text-3xl font-bold text-indigo-600">
                         {formatPrice(nonItPkg.price)}
                       </span>
-                      <span className="text-xs text-slate-400 font-medium ml-1">one-time access</span>
+                      <span className="text-xs text-slate-400 font-medium ml-1">Find the Right Jobs. Choose Your Access.</span>
                     </div>
                     <ul className="space-y-2 text-sm text-slate-600 border-t border-slate-100 pt-4">
                       <li className="flex items-center gap-2">
@@ -2070,7 +2069,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ navigate, onOpenChecko
                       <span className="text-3xl font-bold text-indigo-600">
                         {formatPrice(bankingPkg.price)}
                       </span>
-                      <span className="text-xs text-slate-400 font-medium ml-1">one-time access</span>
+                      <span className="text-xs text-slate-400 font-medium ml-1">Find the Right Jobs. Choose Your Access.</span>
                     </div>
                     <ul className="space-y-2 text-sm text-slate-600 border-t border-slate-100 pt-4">
                       <li className="flex items-center gap-2">

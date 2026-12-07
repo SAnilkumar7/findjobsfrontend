@@ -452,7 +452,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({ navigate
           <div className="text-3xl font-extrabold text-slate-900">
             {stats?.total_payments ?? 0}
           </div>
-          <span className="text-[11px] text-slate-400 mt-1 block">Verified Razorpay orders</span>
+          <span className="text-[11px] text-slate-400 mt-1 block">Verified PayU orders</span>
         </div>
 
         {/* Total Revenue */}
