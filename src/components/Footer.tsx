@@ -341,16 +341,16 @@ export const Footer: React.FC<FooterProps> = ({ navigate }) => {
               </span>
             </div>
             <p className="text-sm text-slate-500 max-w-sm leading-relaxed">
-              Curated direct-access job board for IT, Non-IT, and Banking careers.
-              Pay once for your chosen category to browse verified listings and apply
-              directly via external hiring portals.
+              Curated job opportunities across IT, Non-IT, and Banking careers. 
+              Explore all categories with unlimited lifetime access and apply directly 
+              through official hiring portals.
             </p>
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-slate-500 pt-1">
               <span className="flex items-center gap-1">
                 <Shield className="w-3.5 h-3.5 text-emerald-600" /> Verified Listings
               </span>
               <span className="flex items-center gap-1">
-                <Lock className="w-3.5 h-3.5 text-indigo-600" /> Razorpay Secured
+                <Lock className="w-3.5 h-3.5 text-indigo-600" /> PayU Secured
               </span>
               <span className="flex items-center gap-1">
                 <CheckCircle2 className="w-3.5 h-3.5 text-blue-600" /> Instant Access

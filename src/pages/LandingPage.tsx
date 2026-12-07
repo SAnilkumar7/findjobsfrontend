@@ -1489,7 +1489,7 @@ const STEPS = [
   },
   {
     icon: CreditCard,
-    title: 'Pay once, unlock instantly',
+    title: 'Pay once with 99Rs, unlock instantly',
     text: 'One small payment through PayU. No subscription and no hidden renewals.',
   },
   {
@@ -1939,7 +1939,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ navigate, onOpenChecko
                       <span className="text-3xl font-bold text-indigo-600">
                         {formatPrice(itPkg.price)}
                       </span>
-                      <span className="text-xs text-slate-400 font-medium ml-1">Find the Right Jobs. Choose Your Access.</span>
+                      <span className="text-xs text-slate-400 font-medium ml-1">Find the Right Jobs. </span>
                     </div>
                     <ul className="space-y-2 text-sm text-slate-600 border-t border-slate-100 pt-4">
                       <li className="flex items-center gap-2">
@@ -2004,7 +2004,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ navigate, onOpenChecko
                       <span className="text-3xl font-bold text-indigo-600">
                         {formatPrice(nonItPkg.price)}
                       </span>
-                      <span className="text-xs text-slate-400 font-medium ml-1">Find the Right Jobs. Choose Your Access.</span>
+                      <span className="text-xs text-slate-400 font-medium ml-1">Find the Right Jobs. </span>
                     </div>
                     <ul className="space-y-2 text-sm text-slate-600 border-t border-slate-100 pt-4">
                       <li className="flex items-center gap-2">
@@ -2069,7 +2069,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ navigate, onOpenChecko
                       <span className="text-3xl font-bold text-indigo-600">
                         {formatPrice(bankingPkg.price)}
                       </span>
-                      <span className="text-xs text-slate-400 font-medium ml-1">Find the Right Jobs. Choose Your Access.</span>
+                      <span className="text-xs text-slate-400 font-medium ml-1">Find the Right Jobs. </span>
                     </div>
                     <ul className="space-y-2 text-sm text-slate-600 border-t border-slate-100 pt-4">
                       <li className="flex items-center gap-2">

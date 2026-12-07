@@ -38,8 +38,8 @@ export const PricingPage: React.FC<PricingPageProps> = ({ navigate, onOpenChecko
           Simple, Find the Right Jobs. Choose Your Access Plans
         </p>
         <p className="text-sm sm:text-base text-slate-500 max-w-xl mx-auto">
-          No recurring monthly fees. Pay once for the category you need, or get complete access to everything for only ₹99.
-        </p>
+            No recurring monthly fees. Pay once and enjoy unlimited access to all job categories for just ₹99, with lifetime access.
+        </p>  
       </div>
 
       {/* Cards Grid */}
