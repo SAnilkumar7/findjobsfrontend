@@ -35,7 +35,7 @@ export const PricingPage: React.FC<PricingPageProps> = ({ navigate, onOpenChecko
           Transparent Pricing
         </h1>
         <p className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
-          Simple, Find the Right Jobs. Choose Your Access. Plans
+          Simple, Find the Right Jobs. Choose Your Access Plans
         </p>
         <p className="text-sm sm:text-base text-slate-500 max-w-xl mx-auto">
           No recurring monthly fees. Pay once for the category you need, or get complete access to everything for only ₹99.
@@ -58,7 +58,7 @@ export const PricingPage: React.FC<PricingPageProps> = ({ navigate, onOpenChecko
               <span className="text-3xl font-extrabold text-slate-900">
                 {formatPrice(itPkg.price)}
               </span>
-              <span className="text-xs text-slate-400 ml-1">one-time</span>
+              <span className="text-xs text-slate-400 ml-1">Find the Right Jobs.</span>
             </div>
             <ul className="space-y-2 text-xs text-slate-600 border-t border-slate-100 pt-4">
               <li className="flex items-center gap-2">
@@ -113,7 +113,7 @@ export const PricingPage: React.FC<PricingPageProps> = ({ navigate, onOpenChecko
               <span className="text-3xl font-extrabold text-slate-900">
                 {formatPrice(nonItPkg.price)}
               </span>
-              <span className="text-xs text-slate-400 ml-1">one-time</span>
+              <span className="text-xs text-slate-400 ml-1">Find the Right Jobs.</span>
             </div>
             <ul className="space-y-2 text-xs text-slate-600 border-t border-slate-100 pt-4">
               <li className="flex items-center gap-2">
@@ -168,7 +168,7 @@ export const PricingPage: React.FC<PricingPageProps> = ({ navigate, onOpenChecko
               <span className="text-3xl font-extrabold text-slate-900">
                 {formatPrice(bankingPkg.price)}
               </span>
-              <span className="text-xs text-slate-400 ml-1">one-time</span>
+              <span className="text-xs text-slate-400 ml-1">Find the Right Jobs.</span>
             </div>
             <ul className="space-y-2 text-xs text-slate-600 border-t border-slate-100 pt-4">
               <li className="flex items-center gap-2">
